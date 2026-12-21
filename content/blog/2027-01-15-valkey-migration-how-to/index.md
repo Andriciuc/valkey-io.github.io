@@ -53,7 +53,8 @@ The vocabulary and the alphabet are where they differ.
 ### Grammar: can the servers talk?
 
 Valkey speaks RESP (REdis Serialization Protocol), and so does every source server this post covers.
-If the two servers can talk the same language, this means you can copy the data key by key, whatever format the source writes to disk.
+If the two servers can talk the same language, you can copy strings, hashes, lists, sets, sorted sets and streams key by key, whatever format the source writes to disk.
+Keys of other types, such as those created by modules, are skipped and listed, so check which types your source holds before you choose this method.
 This is called a [logical copy](https://valkey.io/topics/migration-standalone/#logical-copy).
 It asks the source for its keys with [`SCAN`](https://valkey.io/commands/scan/), gets each key's type with [`TYPE`](https://valkey.io/commands/type/) and its remaining TTL with [`PTTL`](https://valkey.io/commands/pttl/), reads the value with the read command for that type, and writes it to Valkey.
 
@@ -79,6 +80,8 @@ Talking moves the values, but not everything about them.
 Streams arrive with their entries but without their consumer groups.
 On both sources, the group, its pending entry and its last-delivered ID were missing on Valkey, and the copy still reported the stream as copied.
 Recreate each group with [`XGROUP CREATE`](https://valkey.io/commands/xgroup-create/), using the last-delivered ID that [`XINFO GROUPS`](https://valkey.io/commands/xinfo-groups/) shows on the source.
+Entries that a consumer read but didn't acknowledge on the source aren't delivered again.
+Before you stop writes, let consumers finish their pending work, so that [`XPENDING`](https://valkey.io/commands/xpending/) on the source shows no pending entries.
 
 The [migration guide](https://valkey.io/topics/migration-standalone/#logical-copy) has a copy script you can start from.
 A logical copy moves one key at a time, and the source has to stop taking writes for the whole copy; [What talking costs](#what-talking-costs) shows how long that takes.
