@@ -119,7 +119,8 @@ not in Valkey: VSIM
 A command Valkey doesn't know comes back as an `unknown command` error after the switch.
 The [command mapping page](https://valkey.io/topics/migration-command-mapping/) lists commands that other servers have and the Valkey command to use instead, including what changes in the arguments and the reply.
 
-To catch differences in arguments and replies, point a staging copy of your application at Valkey and watch `failed_calls` in Valkey's own `INFO COMMANDSTATS`.
+To catch differences in arguments and replies, point a staging copy of your application at Valkey and run tests that check the expected replies.
+Also watch `failed_calls` in Valkey's own `INFO COMMANDSTATS` for commands that return errors.
 
 ### Alphabet: can Valkey read the source's snapshot?
 
